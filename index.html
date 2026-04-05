@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>停車場AI選址 + 投資報告系統</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    padding: 20px;
+}
+.container {
+    max-width: 800px;
+    margin: auto;
+}
+select, input {
+    width: 100%;
+    padding: 8px;
+    margin: 5px 0;
+}
+button {
+    padding: 10px;
+    width: 100%;
+    margin-top: 10px;
+    border: none;
+}
+.analyze { background: #22c55e; }
+.report { background: #3b82f6; color: white; }
+
+.result {
+    margin-top: 20px;
+    padding: 15px;
+    background: #1e293b;
+}
+.good { color: #22c55e; }
+.normal { color: #facc15; }
+.bad { color: #ef4444; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>📍 停車場AI選址 + 投資報告系統</h2>
+
+<label>城市</label>
+<select id="city">
+    <option>北京</option>
+    <option>上海</option>
+    <option>深圳</option>
+</select>
+
+<label>區域類型</label>
+<select id="area">
+    <option value="90">商業區</option>
+    <option value="70">辦公區</option>
+    <option value="60">住宅區</option>
+</select>
+
+<label>附近停車場數量</label>
+<input id="competition" type="number" value="5">
+
+<label>每小時收費（元）</label>
+<input id="price" type="number" value="8">
+
+<label>車流量指數（0-100）</label>
+<input id="traffic" type="number" value="75">
+
+<button class="analyze" onclick="analyze()">AI選址分析</button>
+<button class="report" onclick="generateReport()">生成投資報告</button>
+
+<div class="result" id="result"></div>
+
+</div>
+
+<script>
+
+let latestData = {};
+
+function analyze() {
+    let city = cityInput.value;
+    let area = +areaInput.value;
+    let traffic = +trafficInput.value;
+    let competition = competitionInput.value * 10;
+    let price = priceInput.value * 5;
+
+    let demand = (area + traffic) / 2;
+    let score = (demand * 0.4) + (price * 0.3) - (competition * 0.3);
+
+    let rating = "不建議";
+    let color = "bad";
+
+    if (score > 70) {
+        rating = "強烈建議投資";
+        color = "good";
+    } else if (score > 50) {
+        rating = "可評估";
+        color = "normal";
+    }
+
+    latestData = {
+        city, area, traffic, competition, price,
+        demand, score, rating
+    };
+
+    result.innerHTML = `
+        分數：${score.toFixed(1)}<br>
+        <b class="${color}">${rating}</b>
+    `;
+}
+
+function generateReport() {
+
+    if (!latestData.score) {
+        alert("請先分析！");
+        return;
+    }
+
+    let report = `
+    <html>
+    <head>
+    <title>停車場投資報告</title>
+    <style>
+    body { font-family: Arial; padding: 30px; }
+    h1 { color: #111; }
+    </style>
+    </head>
+    <body>
+
+    <h1>📊 停車場投資分析報告</h1>
+
+    <h2>基本資訊</h2>
+    城市：${latestData.city}<br>
+    區域類型：${latestData.area}<br>
+
+    <h2>選址評分</h2>
+    分數：${latestData.score.toFixed(1)} / 100<br>
+    評級：${latestData.rating}<br>
+
+    <h2>市場分析</h2>
+    需求強度：${latestData.demand.toFixed(1)}<br>
+    車流量：${latestData.traffic}<br>
+    收費能力：${latestData.price}<br>
+
+    <h2>競爭分析</h2>
+    競爭壓力：${latestData.competition}<br>
+
+    <h2>投資建議</h2>
+    ${latestData.rating === "強烈建議投資" ? "此地段具備高投資價值，建議優先進場。" :
+      latestData.rating === "可評估" ? "具備一定潛力，需進一步市場驗證。" :
+      "風險較高，不建議投資。"}
+
+    </body>
+    </html>
+    `;
+
+    let newWindow = window.open();
+    newWindow.document.write(report);
+}
+
+</script>
+
+</body>
+</html>
