@@ -46,10 +46,14 @@ button {
 <h2>📍 停車場AI選址 + 投資報告系統</h2>
 
 <label>城市</label>
-<select id="city">
-    <option>北京</option>
-    <option>上海</option>
-    <option>深圳</option>
+<select id="city" onchange="loadCityData()">
+    <option value="shanghai">上海</option>
+    <option value="shenzhen">深圳</option>
+    <option value="guangzhou">廣州</option>
+    <option value="hangzhou">杭州</option>
+    <option value="xiamen">廈門</option>
+    <option value="qingdao">青島</option>
+    <option value="ningbo">寧波</option>
 </select>
 
 <label>區域類型</label>
@@ -164,3 +168,12 @@ function generateReport() {
 
 </body>
 </html>
+const cityData = {
+    shanghai: { name: "上海", price: 12, usage: 80, land: 90000 },
+    shenzhen: { name: "深圳", price: 10, usage: 78, land: 85000 },
+    guangzhou: { name: "廣州", price: 8, usage: 75, land: 70000 },
+    hangzhou: { name: "杭州", price: 9, usage: 76, land: 75000 },
+    xiamen: { name: "廈門", price: 7, usage: 72, land: 60000 },
+    qingdao: { name: "青島", price: 7, usage: 70, land: 58000 },
+    ningbo: { name: "寧波", price: 8, usage: 73, land: 65000 }
+};
